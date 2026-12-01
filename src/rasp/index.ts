@@ -44,6 +44,8 @@ import { installProcessHooks, uninstallProcessHooks } from './hooks/process';
 import { BUILT_IN_SINKS, installSinkHooks, parseSinkRules, setSinkRules, uninstallSinkHooks } from './hooks/sinks';
 import { configureIast, setIastRemote, setIastSink } from './iast';
 import { collectComponents, RaspReporter } from './reporter';
+// SHIELD: CVE function guards — the reachability report (README "Reachability report").
+import { reportGuardsNow, setGuardReportSink } from './guards';
 import { runtimePackagesActive } from '../runtime-packages';
 import type { RaspOptions } from './types';
 // SHIELD: uploads — inspection, deep scan and backdoor checks (README "Uploads").
@@ -53,6 +55,7 @@ import { runConnectionTest, setReputationClient } from './upload-deep';
 import { BehaviorReporter, resetBehavior, setBehaviorConfig, startBehaviorClock } from './behavior';
 
 const COMPONENTS_EVERY_MS = 24 * 60 * 60 * 1000;
+const GUARDS_FIRST_MS = 15_000;
 
 export type RaspInitContext = {
   applicationName: string;
@@ -110,7 +113,14 @@ export function resetRaspWarnings(): void {
   warnedUnpinned = false;
 }
 
-type Runtime = { client?: RaspConfigClient; reporter?: RaspReporter; behavior?: BehaviorReporter; componentsTimer?: ReturnType<typeof setInterval> };
+type Runtime = {
+  client?: RaspConfigClient;
+  reporter?: RaspReporter;
+  behavior?: BehaviorReporter;
+  componentsTimer?: ReturnType<typeof setInterval>;
+  guardsTimer?: ReturnType<typeof setInterval>;
+  guardsFirst?: ReturnType<typeof setTimeout>;
+};
 let runtime: Runtime = {};
 
 export function toRemote(c: RaspClaims): RemoteConfig {
@@ -157,6 +167,9 @@ export async function shutdownRasp(): Promise<void> {
   uninstallIncludeHooks();
   r.client?.stop();
   if (r.componentsTimer) clearInterval(r.componentsTimer);
+  if (r.guardsTimer) clearInterval(r.guardsTimer);
+  if (r.guardsFirst) clearTimeout(r.guardsFirst);
+  setGuardReportSink(undefined);
   setEventSink(undefined);
   setIastSink(undefined);
   // The last observations are taken now (stop reads them synchronously), then the behavior state is dropped.
@@ -241,6 +254,15 @@ export function initRasp(option: boolean | RaspOptions | undefined, ctx: RaspIni
         setImmediate(report).unref?.();
         runtime.componentsTimer = setInterval(report, COMPONENTS_EVERY_MS);
         runtime.componentsTimer.unref?.();
+      }
+      // SHIELD: CVE function guards — reachability at start (once modules had a moment to load), daily, and on a first call.
+      if (o.components !== false) {
+        const guardReporter = reporter;
+        setGuardReportSink((g) => guardReporter.reportGuards(g));
+        runtime.guardsFirst = setTimeout(reportGuardsNow, GUARDS_FIRST_MS);
+        runtime.guardsFirst.unref?.();
+        runtime.guardsTimer = setInterval(reportGuardsNow, COMPONENTS_EVERY_MS);
+        runtime.guardsTimer.unref?.();
       }
     }
 

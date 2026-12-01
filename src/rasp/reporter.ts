@@ -11,9 +11,12 @@ import * as fs from 'fs';
 import { hostname } from 'os';
 import { join, sep } from 'path';
 import { postGuardEvents } from '../guard/report';
+import { MAX_GUARDS, type GuardReportEntry } from './guards';
 
 export const RASP_EVENT = 'shield360.rasp.event';
 export const RASP_COMPONENT = 'shield360.rasp.component';
+/** SHIELD: CVE function guards — the reachability record sent with the components report. */
+export const RASP_GUARDS = 'shield360.rasp.guards';
 export const PER_MINUTE = 100;
 export const FOLD_MS = 10_000;
 const FLUSH_MS = 2000;
@@ -24,7 +27,7 @@ const BATCH = 100;
 // Captured at load, before any later file-system hook.
 const readFile = fs.readFileSync.bind(fs);
 
-export type RaspEvent = { name: string; time: string; attrs: Record<string, string> };
+export type RaspEvent = { name: string; time: string; attrs: Record<string, string>; guards?: GuardReportEntry[] };
 type Fold = { event: RaspEvent; extra: number; until: number };
 
 export type ReporterOptions = {
@@ -149,6 +152,28 @@ export class RaspReporter {
         },
       });
     }
+  }
+
+  /**
+   * SHIELD: CVE function guards — queues the reachability record (README
+   * "Reachability report"): one `shield360.rasp.guards` record holding the
+   * `guards` array, at most 256 entries. Never refused by the per-minute cap.
+   */
+  reportGuards(guards: GuardReportEntry[]): void {
+    if (!guards.length || this.queue.length >= MAX_QUEUED) return;
+    this.queue.push({
+      name: RASP_GUARDS,
+      time: new Date(this.now()).toISOString(),
+      attrs: { 'shield360.rasp.app': this.o.applicationName },
+      guards: guards.slice(0, MAX_GUARDS).map((g) => ({
+        id: g.id,
+        wrapped: g.wrapped,
+        version: g.version,
+        calls: g.calls,
+        inputCalls: g.inputCalls,
+        firstCallAt: g.firstCallAt,
+      })),
+    });
   }
 
   stop(): Promise<void> {

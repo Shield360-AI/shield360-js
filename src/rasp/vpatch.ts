@@ -88,8 +88,8 @@ function targetText(req: VpRequest, target: string): string | undefined {
 
 const regexCache = new Map<string, RegExp | null>();
 
-/** Compiles a rule pattern; refuses backreferences and lookaround (contract) and overlong patterns. */
-function compile(p: string): RegExp | null {
+/** Compiles a rule pattern; refuses backreferences and lookaround (contract) and overlong patterns. Guards' `input` patterns use it too. */
+export function compilePattern(p: string): RegExp | null {
   if (!regexCache.has(p)) {
     let re: RegExp | null = null;
     if (p.length <= MAX_PATTERN && !/\\[1-9]|\\k<|\(\?<?[=!]/.test(p)) {
@@ -120,7 +120,7 @@ export function clauseMatches(req: VpRequest, c: MatchClause): boolean {
     return values.some((v) => v !== '' && text.includes(v));
   }
   if (c.op === 'regex' && typeof c.value === 'string') {
-    const re = compile(c.value);
+    const re = compilePattern(c.value);
     return re ? re.test(text.slice(0, MAX_VP_TEXT)) : false;
   }
   return false;

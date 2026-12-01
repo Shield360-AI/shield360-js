@@ -1,0 +1,117 @@
+{
+  "version": 1,
+  "comment": "CVE function guards (README \"CVE function guards\"). Written by hand from the contract; every SDK that applies sink rules asserts each case. `versions`: a < b gives cmp -1, equal 0, greater 1. `ranges`: whether a guard with these `versions` applies to the loaded version (null = the version could not be read; a missing `ranges` = the field is absent). `rules`: whether the rule is kept (`valid`) or dropped. `checks`: the new checks run on one value; `inputs` null means no request context. `finding`: the check reports; `tainted`: the call counts in `inputCalls`.",
+  "versions": [
+    { "a": "4.17.20", "b": "4.17.21", "cmp": -1 },
+    { "a": "4.17.21", "b": "v4.17.21", "cmp": 0 },
+    { "a": "1.10.0", "b": "1.9.9", "cmp": 1 },
+    { "a": "1.0", "b": "1.0.0", "cmp": 0 },
+    { "a": "1.0.0+build.5", "b": "1.0.0", "cmp": 0 },
+    { "a": "1.0.0-rc.1", "b": "1.0.0", "cmp": -1 },
+    { "a": "1.0.0rc1", "b": "1.0.0", "cmp": -1 },
+    { "a": "1.0.0a1", "b": "1.0.0b1", "cmp": -1 },
+    { "a": "1.0.0b1", "b": "1.0.0rc1", "cmp": -1 },
+    { "a": "1.0.0.post1", "b": "1.0.0", "cmp": 1 },
+    { "a": "1.0.dev1", "b": "1.0a1", "cmp": -1 },
+    { "a": "2.0.0-alpha", "b": "2.0.0-alpha.1", "cmp": -1 },
+    { "a": "2.0.0-alpha.1", "b": "2.0.0-beta", "cmp": -1 },
+    { "a": "1.0.0-2", "b": "1.0.0-alpha", "cmp": -1 },
+    { "a": "5.7.1", "b": "5.7.2", "cmp": -1 },
+    { "a": "6.0.1", "b": "5.6.0", "cmp": 1 },
+    { "a": "0", "b": "0.0.1", "cmp": -1 }
+  ],
+  "ranges": [
+    { "version": "4.17.20", "ranges": [["0", "4.17.21"]], "in": true },
+    { "version": "4.17.21", "ranges": [["0", "4.17.21"]], "in": false },
+    { "version": "5.7.1", "ranges": [["0", "5.7.2"]], "in": true },
+    { "version": "6.0.0", "ranges": [["0", "5.7.2"], ["6.0.0", "6.3.1"]], "in": true },
+    { "version": "6.3.1", "ranges": [["0", "5.7.2"], ["6.0.0", "6.3.1"]], "in": false },
+    { "version": "5.8.0", "ranges": [["0", "5.7.2"], ["6.0.0", "6.3.1"]], "in": false },
+    { "version": "5.4", "ranges": [["5.1", "5.4.1"]], "in": true },
+    { "version": "3.1.4rc1", "ranges": [["3.0", "3.1.4"]], "in": true },
+    { "version": null, "ranges": [["0", "4.17.21"]], "in": true },
+    { "version": "9.9.9", "in": true },
+    { "version": "9.9.9", "ranges": [], "in": true }
+  ],
+  "rules": [
+    {
+      "name": "lodash template code injection",
+      "valid": true,
+      "raw": { "id": "guard.cve_2021_23337.lodash_template", "title": "lodash template code injection (CVE-2021-23337)", "cves": ["CVE-2021-23337"], "module": "lodash", "target": "template", "check": "code", "arg": 1, "field": "variable", "versions": [["0", "4.17.21"]], "action": "monitor" }
+    },
+    {
+      "name": "lodash set prototype pollution",
+      "valid": true,
+      "raw": { "id": "guard.cve_2020_8203.lodash_set", "cves": ["CVE-2020-8203"], "module": "lodash", "target": "set", "check": "proto", "arg": 1, "versions": [["0", "4.17.19"]], "action": "block" }
+    },
+    {
+      "name": "semver ReDoS budget with a time limit",
+      "valid": true,
+      "raw": { "id": "guard.cve_2022_25883.semver_range", "cves": ["CVE-2022-25883"], "module": "semver", "target": "Range", "check": "budget", "maxLength": 1024, "maxMs": 50, "versions": [["0", "5.7.2"], ["6.0.0", "6.3.1"], ["7.0.0", "7.5.2"]] }
+    },
+    {
+      "name": "Jinja2 template from input",
+      "valid": true,
+      "raw": { "id": "guard.cve_2019_10906.jinja2_template", "cves": ["CVE-2019-10906"], "module": "jinja2", "target": "Environment.from_string", "check": "input", "minLength": 6, "pattern": "\\{\\{|\\{%", "action": "block" }
+    },
+    {
+      "name": "PyYAML load",
+      "valid": true,
+      "raw": { "id": "guard.cve_2020_14343.pyyaml_load", "cves": ["CVE-2020-14343", "GHSA-8q59-q68h-6hv4"], "module": "yaml", "target": "load", "check": "deser", "format": "yaml", "versions": [["0", "5.4"]] }
+    },
+    {
+      "name": "a guard on a GHSA only",
+      "valid": true,
+      "raw": { "id": "guard.ghsa_only.minimist", "cves": ["GHSA-xvch-5gv4-984h"], "module": "minimist", "target": "default", "check": "proto" }
+    },
+    { "name": "a new check without cves", "valid": false, "raw": { "id": "sink.lodash.set", "module": "lodash", "target": "set", "check": "proto", "arg": 1 } },
+    { "name": "empty cves", "valid": false, "raw": { "id": "guard.x", "cves": [], "module": "lodash", "target": "set", "check": "proto" } },
+    { "name": "cves not a list", "valid": false, "raw": { "id": "guard.x", "cves": "CVE-2020-8203", "module": "lodash", "target": "set", "check": "proto" } },
+    { "name": "a cve that is not an advisory id", "valid": false, "raw": { "id": "guard.x", "cves": ["CVE-20-1"], "module": "lodash", "target": "set", "check": "proto" } },
+    { "name": "an upper-case guard id", "valid": false, "raw": { "id": "guard.CVE_2020_8203.set", "cves": ["CVE-2020-8203"], "module": "lodash", "target": "set", "check": "proto" } },
+    { "name": "budget without maxLength", "valid": false, "raw": { "id": "guard.x", "cves": ["CVE-2022-25883"], "module": "semver", "target": "Range", "check": "budget" } },
+    { "name": "budget maxLength 0", "valid": false, "raw": { "id": "guard.x", "cves": ["CVE-2022-25883"], "module": "semver", "target": "Range", "check": "budget", "maxLength": 0 } },
+    { "name": "budget maxLength over 10,000,000", "valid": false, "raw": { "id": "guard.x", "cves": ["CVE-2022-25883"], "module": "semver", "target": "Range", "check": "budget", "maxLength": 10000001 } },
+    { "name": "budget maxLength not an integer", "valid": false, "raw": { "id": "guard.x", "cves": ["CVE-2022-25883"], "module": "semver", "target": "Range", "check": "budget", "maxLength": 12.5 } },
+    { "name": "budget negative maxMs", "valid": false, "raw": { "id": "guard.x", "cves": ["CVE-2022-25883"], "module": "semver", "target": "Range", "check": "budget", "maxLength": 10, "maxMs": -1 } },
+    { "name": "input with a backreference", "valid": false, "raw": { "id": "guard.x", "cves": ["CVE-2019-10906"], "module": "jinja2", "target": "Template", "check": "input", "pattern": "(a)\\1" } },
+    { "name": "input with lookahead", "valid": false, "raw": { "id": "guard.x", "cves": ["CVE-2019-10906"], "module": "jinja2", "target": "Template", "check": "input", "pattern": "(?=\\{)" } },
+    { "name": "input with a pattern that does not compile", "valid": false, "raw": { "id": "guard.x", "cves": ["CVE-2019-10906"], "module": "jinja2", "target": "Template", "check": "input", "pattern": "([" } },
+    { "name": "input minLength 0", "valid": false, "raw": { "id": "guard.x", "cves": ["CVE-2019-10906"], "module": "jinja2", "target": "Template", "check": "input", "minLength": 0 } },
+    { "name": "versions not a list of pairs", "valid": false, "raw": { "id": "guard.x", "cves": ["CVE-2020-8203"], "module": "lodash", "target": "set", "check": "proto", "versions": [["1.0"]] } },
+    { "name": "versions a string", "valid": false, "raw": { "id": "guard.x", "cves": ["CVE-2020-8203"], "module": "lodash", "target": "set", "check": "proto", "versions": "<4.17.19" } },
+    { "name": "versions with numbers", "valid": false, "raw": { "id": "guard.x", "cves": ["CVE-2020-8203"], "module": "lodash", "target": "set", "check": "proto", "versions": [[0, 4]] } },
+    { "name": "deser guard without a format", "valid": false, "raw": { "id": "guard.x", "cves": ["CVE-2020-14343"], "module": "yaml", "target": "load", "check": "deser" } },
+    { "name": "an action of off", "valid": false, "raw": { "id": "guard.x", "cves": ["CVE-2020-8203"], "module": "lodash", "target": "set", "check": "proto", "action": "off" } }
+  ],
+  "checks": [
+    { "name": "proto: lodash set path from the query", "rule": { "check": "proto" }, "value": "__proto__.isAdmin", "inputs": [{ "value": "__proto__.isAdmin", "key": "query.path" }], "finding": true, "tainted": true },
+    { "name": "proto: constructor.prototype path", "rule": { "check": "proto" }, "value": "constructor.prototype.isAdmin", "inputs": [{ "value": "constructor.prototype.isAdmin", "key": "body.path" }], "finding": true, "tainted": true },
+    { "name": "proto: bracket path", "rule": { "check": "proto" }, "value": "a[\"__proto__\"][\"polluted\"]", "inputs": [{ "value": "a[\"__proto__\"][\"polluted\"]", "key": "query.p" }], "finding": true, "tainted": true },
+    { "name": "proto: path array with an input segment", "rule": { "check": "proto" }, "value": ["__proto__", "polluted"], "inputs": [{ "value": "__proto__", "key": "body.path.0" }], "finding": true, "tainted": true },
+    { "name": "proto: merge source parsed from the body", "rule": { "check": "proto" }, "value": { "__proto__": { "isAdmin": true } }, "inputs": [{ "value": "{\"__proto__\":{\"isAdmin\":true}}", "key": "body" }], "finding": true, "tainted": true },
+    { "name": "proto: nested constructor.prototype keys", "rule": { "check": "proto" }, "value": { "a": { "constructor": { "prototype": { "x": 1 } } } }, "inputs": [{ "value": "{\"a\":{\"constructor\":{\"prototype\":{\"x\":1}}}}", "key": "body" }], "finding": true, "tainted": true },
+    { "name": "proto: dotted key", "rule": { "check": "proto" }, "value": { "__proto__.polluted": "yes" }, "inputs": [{ "value": "__proto__.polluted", "key": "body.key" }], "finding": true, "tainted": true },
+    { "name": "proto: minimist argv", "rule": { "check": "proto" }, "value": ["--__proto__.x", "1"], "inputs": [{ "value": "--__proto__.x", "key": "query.arg" }], "finding": true, "tainted": true },
+    { "name": "proto: a safe path from input", "rule": { "check": "proto" }, "value": "user.name", "inputs": [{ "value": "user.name", "key": "query.path" }], "finding": false, "tainted": true },
+    { "name": "proto: prototypes is not prototype", "rule": { "check": "proto" }, "value": "prototypes.x", "inputs": [{ "value": "prototypes.x", "key": "query.path" }], "finding": false, "tainted": true },
+    { "name": "proto: the key is the app's own", "rule": { "check": "proto" }, "value": "__proto__.x", "inputs": [{ "value": "hello world", "key": "query.q" }], "finding": false, "tainted": false },
+    { "name": "proto: no request context, key present", "rule": { "check": "proto" }, "value": "constructor.prototype.x", "inputs": null, "finding": true, "tainted": false },
+    { "name": "proto: no request context, no key", "rule": { "check": "proto" }, "value": "a.b", "inputs": null, "finding": false, "tainted": false },
+    { "name": "budget: long input", "rule": { "check": "budget", "maxLength": 16 }, "value": "aaaaaaaaaaaaaaaaaaaaaaaaa!", "inputs": [{ "value": "aaaaaaaaaaaaaaaaaaaaaaaaa!", "key": "query.v" }], "finding": true, "tainted": true },
+    { "name": "budget: long input with a prefix", "rule": { "check": "budget", "maxLength": 16 }, "value": "range: 1.2.3 || 1.2.3 || 1.2.3", "inputs": [{ "value": "1.2.3 || 1.2.3 || 1.2.3", "key": "query.range" }], "finding": true, "tainted": true },
+    { "name": "budget: long, not from input", "rule": { "check": "budget", "maxLength": 16 }, "value": "aaaaaaaaaaaaaaaaaaaaaaaaa!", "inputs": [{ "value": "something else", "key": "query.v" }], "finding": false, "tainted": false },
+    { "name": "budget: short input", "rule": { "check": "budget", "maxLength": 16 }, "value": "1.2.3", "inputs": [{ "value": "1.2.3", "key": "query.v" }], "finding": false, "tainted": true },
+    { "name": "budget: long, a short input inside", "rule": { "check": "budget", "maxLength": 16 }, "value": "the version is >=1.2.3 <2.0.0 today", "inputs": [{ "value": "1.2.3", "key": "query.v" }], "finding": false, "tainted": true },
+    { "name": "budget: no request context", "rule": { "check": "budget", "maxLength": 16 }, "value": "aaaaaaaaaaaaaaaaaaaaaaaaa!", "inputs": null, "finding": false, "tainted": false },
+    { "name": "budget: not a string", "rule": { "check": "budget", "maxLength": 16 }, "value": { "v": "aaaaaaaaaaaaaaaaaaaaaaaaa!" }, "inputs": [{ "value": "aaaaaaaaaaaaaaaaaaaaaaaaa!", "key": "query.v" }], "finding": false, "tainted": true },
+    { "name": "input: Jinja2 template from input", "rule": { "check": "input", "pattern": "\\{\\{|\\{%" }, "value": "Hello {{ config.items() }}", "inputs": [{ "value": "{{ config.items() }}", "key": "body.name" }], "finding": true, "tainted": true },
+    { "name": "input: input that does not match the pattern", "rule": { "check": "input", "pattern": "\\{\\{|\\{%" }, "value": "Hello Alice Smith", "inputs": [{ "value": "Alice Smith", "key": "body.name" }], "finding": false, "tainted": true },
+    { "name": "input: no pattern", "rule": { "check": "input" }, "value": "Hello Alice Smith", "inputs": [{ "value": "Alice Smith", "key": "body.name" }], "finding": true, "tainted": true },
+    { "name": "input: shorter than minLength", "rule": { "check": "input" }, "value": "Hello Bobby", "inputs": [{ "value": "Bobby", "key": "body.name" }], "finding": false, "tainted": true },
+    { "name": "input: minLength lowered", "rule": { "check": "input", "minLength": 4 }, "value": "Hello Bobby", "inputs": [{ "value": "Bobby", "key": "body.name" }], "finding": true, "tainted": true },
+    { "name": "input: string leaves of an object", "rule": { "check": "input" }, "value": { "a": ["x {{7*7}} yy"] }, "inputs": [{ "value": "{{7*7}} yy", "key": "query.t" }], "finding": true, "tainted": true },
+    { "name": "input: no request context", "rule": { "check": "input" }, "value": "Hello Alice Smith", "inputs": null, "finding": false, "tainted": false },
+    { "name": "input: nothing from input", "rule": { "check": "input" }, "value": "Hello Alice Smith", "inputs": [{ "value": "Carol Jones", "key": "body.name" }], "finding": false, "tainted": false }
+  ]
+}

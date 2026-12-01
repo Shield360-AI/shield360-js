@@ -38,7 +38,7 @@ Set these environment variables on the function:
 
 ```bash
 SHIELD360_URL=https://app.shield360.ai
-SHIELD360_API_KEY=<your API key>          # Settings → Developer → API keys
+SHIELD360_API_KEY=<your API key>          # Settings → API Keys
 OTEL_SERVICE_NAME=checkout                # optional: defaults to the function name
 ```
 
@@ -121,7 +121,8 @@ Install the SDK with the function's code, then wrap the handler.
   </Tab>
   <Tab title="Python">
     ```bash
-    pip install shield360 -t package/
+    # The Python SDK is not on PyPI yet: install it from GitHub
+    pip install "shield360 @ git+https://github.com/Shield360-AI/shield360-python" -t package/
     ```
 
     ```python

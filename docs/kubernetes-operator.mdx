@@ -16,7 +16,11 @@ Your images don't change. The operator runs unprivileged and is separate from th
 
 ## Install
 
-The operator, its SDK init images and its Helm chart are published on GitHub Container Registry. The chart's default images are the published ones for its version, so the install needs no image settings.
+<Warning>
+The operator's chart and images are not in a public registry yet, so the commands below need access. [Contact us](https://shield360.ai/demo.html) for early access, or mirror the images into your own registry and set the repositories as described below.
+</Warning>
+
+The operator, its SDK init images and its Helm chart are built for GitHub Container Registry under these names. The chart's default images are the ones built for its version, so an install with registry access needs no image settings.
 
 | Artifact | Name |
 |---|---|
@@ -31,7 +35,7 @@ Images are multi-arch (`linux/amd64`, `linux/arm64`) and signed with cosign. The
   <Step title="Install the chart">
     ```bash
     helm install shield360-operator oci://ghcr.io/thinkfleetai/charts/shield360-operator \
-      --version 0.3.0 \
+      --version 0.5.0 \
       --namespace shield360-system --create-namespace
     ```
 
@@ -40,7 +44,7 @@ Images are multi-arch (`linux/amd64`, `linux/arm64`) and signed with cosign. The
     If your cluster pulls through a mirror registry, set `image.repository` and `sdkImageDefaults.repository` (for example `mirror.example.com/thinkfleetai/shield360-autoinstrumentation`; the chart adds `-<language>:<version>`), or a full reference per language in `sdkImages.<language>`.
   </Step>
   <Step title="Add the API key and an instrumentation">
-    In each app namespace, create a Secret with your environment's API key (**Settings → Developer → API keys**) under the key `api-key`, then a `Shield360Instrumentation`:
+    In each app namespace, create a Secret with your environment's API key (**Settings → API Keys**) under the key `api-key`, then a `Shield360Instrumentation`:
 
     ```yaml
     apiVersion: shield360.ai/v1alpha1
@@ -87,7 +91,7 @@ The chart can also create the `Shield360Instrumentation` and opt every pod in a 
 kubectl -n orders create secret generic shield360 --from-literal=api-key=<key>
 
 helm install shield360 oci://ghcr.io/thinkfleetai/charts/shield360-operator \
-  --version 0.3.0 \
+  --version 0.5.0 \
   --namespace shield360-system --create-namespace \
   --set shield360.endpoint=https://app.shield360.ai \
   --set apiKey.existingSecret=shield360 \
@@ -113,7 +117,8 @@ To send the cluster's logs too, add `--set systemLogs.enabled=true` (see [System
 | `shield360.ai/inject` | On a namespace or a pod: `"true"`, the instrumentation's name, or `"false"`. The language is detected per container from its command, image and variables; containers it cannot place (a Go binary, a proxy) are left alone and named in the `Shield360Injected` event |
 | `shield360.ai/inject-nodejs`, `inject-python`, `inject-dotnet`, `inject-java` | `"true"` (the namespace's only instrumentation), the instrumentation's name, or `"false"` |
 | `shield360.ai/inject-sdk` | Adds only the configuration, for apps that already ship the SDK |
-| `shield360.ai/container-names` | Which containers to change, when a pod has several |
+| `shield360.ai/container-names` | Which containers to change, when a pod has several (comma-separated; default the first container) |
+| `shield360.ai/<language>-container-names` | The same for one language, such as `shield360.ai/nodejs-container-names`. Wins over `container-names` |
 
 Annotations work on a pod or a namespace, and the pod's annotation wins, which is how one pod opts out of a namespace-wide setting. The instrumentation must be in the pod's namespace.
 

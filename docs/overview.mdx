@@ -14,7 +14,7 @@ It includes upstream OpenTelemetry instrumentations for HTTP frameworks, clients
 
 - **OpenTelemetry Native** - Built on OpenTelemetry standards for seamless integration with existing observability stacks like Grafana, Datadog, New Relic, and Dash0.
 
-- **Drop-in Replacement** - Simply replace `opentelemetry-instrument` with `shield360-instrument` to get the same functionality plus comprehensive AI capabilities.
+- **Drop-in Replacement** - In Python, replace `opentelemetry-instrument` with `shield360-instrument` to get the same functionality plus AI instrumentation.
 
 - **Complete Stack Coverage** - AI instrumentations + upstream OpenTelemetry instrumentations for full-stack observability.
 
@@ -31,10 +31,10 @@ The Shield360 SDK automatically instruments:
     OpenAI, Anthropic, Google, Azure OpenAI, AWS Bedrock, Ollama, Groq, Cohere, Mistral, and more
   </Card>
   <Card title="AI/Agentic Frameworks" icon="cube">    
-    LangChain, LlamaIndex, CrewAI, mem0, AG2, DSPy, Agno, and more
+    LangChain, LangGraph, LlamaIndex, CrewAI, OpenAI Agents, mem0, AG2, Agno, and more
   </Card>
   <Card title="Vector Databases" icon="database">    
-    ChromaDB, Pinecone, Qdrant, Milvus, Weaviate, and more
+    ChromaDB, Pinecone, Qdrant, Milvus and AstraDB
   </Card>
   <Card title="GPUs" icon="server">
     NVIDIA and AMD
@@ -51,7 +51,10 @@ The Shield360 SDK automatically instruments:
     Complete AI observability with automatic dependency detection. Zero-code instrumentation for production Python LLM applications with real-time performance monitoring.
   </Card>
   <Card title="TypeScript/JavaScript" icon="node-js">
-    Full LLM monitoring support for TypeScript / JavaScript applications with distributed tracing, metrics and cost optimization.
+    Full LLM monitoring support for Node.js applications with distributed tracing, metrics and cost tracking.
+  </Card>
+  <Card title="Browser" icon="window" href="/latest/sdk/web-overview">
+    The web SDK for browser apps: page loads, Web Vitals, errors and user journeys.
   </Card>
   <Card title="Go" icon="golang" href="/latest/sdk/go-overview">
     OpenTelemetry-native instrumentation for Go applications. Wrap your OpenAI and Anthropic clients for automatic tracing, token tracking, and cost monitoring.
@@ -60,6 +63,20 @@ The Shield360 SDK automatically instruments:
     OpenTelemetry-native observability for .NET. A Microsoft.Extensions.AI middleware plus the GenAI telemetry of the OpenAI SDK, Azure AI Inference and Semantic Kernel, with token and cost tracking.
   </Card>
 </CardGroup>
+
+Java, PHP and Rust SDKs have guides ([Java](https://github.com/Shield360-AI/shield360-js/blob/main/docs/java-overview.mdx), [PHP](https://github.com/Shield360-AI/shield360-js/blob/main/docs/php-overview.mdx), [Rust](https://github.com/Shield360-AI/shield360-js/blob/main/docs/rust-overview.mdx)) but are not published yet. Any other language can send to Shield360 with an [OpenTelemetry SDK](https://github.com/Shield360-AI/shield360-js/blob/main/docs/opentelemetry-any-language.mdx).
+
+## Install
+
+| Language | Install | Latest release |
+|---|---|---|
+| Node.js / TypeScript | `npm install shield360` | npm serves 1.5.0. Releases 1.6.1 and 1.6.2 are not on npm yet; 1.6.1 is attached to the [shield360-js release](https://github.com/Shield360-AI/shield360-js/releases/tag/v1.6.1) as a tarball |
+| Browser | `npm install @shield360/web` | 0.2.0 on npm |
+| Python 3.10 or later | `pip install "shield360 @ git+https://github.com/Shield360-AI/shield360-python"` | 1.3.0. Not on PyPI yet, so a plain `pip install shield360` does not find it |
+| Go | `go get github.com/Shield360-AI/shield360-go` | v1.2.0 |
+| .NET | Build from [shield360-dotnet](https://github.com/Shield360-AI/shield360-dotnet) | 0.1.1. Not on NuGet yet |
+
+To send to app.shield360.ai, set `SHIELD360_URL=https://app.shield360.ai` and `SHIELD360_API_KEY` to an API key from **Settings → API Keys**. To send to another OpenTelemetry backend, set `OTEL_EXPORTER_OTLP_ENDPOINT` instead; see [Destinations](https://github.com/Shield360-AI/shield360-js/blob/main/docs/destinations/overview.mdx).
 
 ## How it works
 
@@ -71,7 +88,7 @@ flowchart LR
     D --> E[Observability Dashboard]
 ```
 
-**Option 1: Zero code instrumentation**
+**Option 1: Zero code instrumentation** (Python; for Node.js use `node --require shield360/register`, see [Zero-code setup](https://github.com/Shield360-AI/shield360-js/blob/main/docs/zero-code-setup.mdx))
 ```bash
 shield360-instrument python your_app.py
 ```
@@ -95,8 +112,8 @@ Select from the following guides to learn more about production AI monitoring:
   <Card title="Integrations" href="/latest/sdk/integrations/overview" icon='circle-nodes'>
     60+ AI integrations with automatic instrumentation and performance tracking
   </Card>
-  <Card title="Deploy Shield360 Platform" href="/latest/shield360/installation" icon='circle-down'>
-    Deployment options for scalable LLM monitoring infrastructure
+  <Card title="Self-host Shield360" href="/latest/shield360/installation" icon='circle-down'>
+    Run the Shield360 platform in your own network
   </Card>
   <Card title="Destinations" href="/latest/sdk/destinations/overview" icon='link'>
     Send telemetry to Datadog, Grafana, New Relic, Dash0, and other observability stacks
@@ -110,7 +127,7 @@ Select from the following guides to learn more about production AI monitoring:
     The Shield360 SDK is an OpenTelemetry-native library that auto-instruments LLM providers, agent frameworks, and vector databases for AI observability - tracing, cost tracking, and evaluation - without code changes.
   </Accordion>
   <Accordion title="Does the SDK require changing my code?">
-    No. Run `shield360-instrument python your_app.py` for zero-code instrumentation, or call `shield360.init()` once if you prefer manual setup - both produce the same OpenTelemetry traces.
+    No. Run `shield360-instrument python your_app.py` for zero-code instrumentation, or call `shield360.init()` once if you prefer manual setup - both produce the same OpenTelemetry traces. In Node.js, preload the SDK with `node --require shield360/register` or call `shield360.init()`.
   </Accordion>
   <Accordion title="Can I send data to my existing observability stack?">
     Yes. Since the SDK emits standard OpenTelemetry data, you can export to Datadog, Grafana, New Relic, Dash0, or any OTLP-compatible backend - see [Destinations](https://github.com/Shield360-AI/shield360-js/blob/main/docs/destinations/overview.mdx).

@@ -41,9 +41,15 @@ The Shield360 .NET SDK provides **OpenTelemetry-native observability** for .NET 
 
 <Steps>
   <Step title="Install the package">
+    The package is not on NuGet yet, so `dotnet add package Shield360` does not find it. Build it from the public [shield360-dotnet](https://github.com/Shield360-AI/shield360-dotnet) repository (version 0.1.1) and add it from a local folder:
+
     ```shell
-    dotnet add package Shield360
+    git clone --branch v0.1.1 https://github.com/Shield360-AI/shield360-dotnet
+    dotnet pack shield360-dotnet/src/Shield360 -c Release -o ./nupkgs
+    dotnet add package Shield360 --version 0.1.1 --source ./nupkgs
     ```
+
+    Build `Shield360.AspNetCore` and `Shield360.EntityFrameworkCore` the same way if you use them.
   </Step>
   <Step title="Initialize Shield360">
     Initialize Shield360 once at start-up, **before** you create any AI client. The .NET AI libraries read their telemetry switches once, when the first client is created.

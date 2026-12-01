@@ -37,9 +37,19 @@ Shield360 automatically detects and enriches traces with PostgreSQL-specific fea
 <Steps>
   <Step title="Install Shield360">
     Open your command line or terminal and run:
-    ```shell
-    pip install shield360
-    ```
+    <Tabs>
+      <Tab title="Python">
+        ```shell
+        # The Python SDK is not on PyPI yet: install it from GitHub
+        pip install "shield360 @ git+https://github.com/Shield360-AI/shield360-python"
+        ```
+      </Tab>
+      <Tab title="TypeScript">
+        ```shell
+        npm install shield360
+        ```
+      </Tab>
+    </Tabs>
   </Step>
   <IntegrationMethods />
 </Steps>

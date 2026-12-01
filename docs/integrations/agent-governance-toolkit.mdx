@@ -27,7 +27,8 @@ Agent Governance Toolkit emits OpenTelemetry signals for every governance decisi
 <Steps>
   <Step title="Install packages">
     ```shell
-    pip install shield360 agent-governance-toolkit
+    # The Python SDK is not on PyPI yet: install it from GitHub
+    pip install "shield360 @ git+https://github.com/Shield360-AI/shield360-python" agent-governance-toolkit
     ```
   </Step>
   <Step title="Initialize Shield360 and the governance tracer">

@@ -28,11 +28,11 @@ These behave like resource attributes but are set in code rather than via enviro
 import shield360
 
 # As a context manager
-with shield360.using_attributes(user_id="u_123", session_id="s_456"):
+with shield360.using_attributes({"user.id": "u_123", "session.id": "s_456"}):
     completion = client.chat.completions.create(...)
 
 # As a decorator
-@shield360.using_attributes(feature="checkout")
+@shield360.using_attributes({"feature": "checkout"})
 def handle_checkout(order):
     completion = client.chat.completions.create(...)
 ```

@@ -4,7 +4,7 @@ description: "Shield360 auto-instruments DigitalOcean's GenAI Platform via the p
 sidebarTitle: 'DigitalOcean (pydo)'
 ---
 
-import IntegrationMethods from '/snippets/integration-methods.mdx';
+import IntegrationMethods from '/snippets/integration-methods-python.mdx';
 
 Shield360 uses OpenTelemetry Auto-Instrumentation to help you monitor LLM applications built on DigitalOcean's GenAI Platform via the [`pydo`](https://github.com/digitalocean/pydo) SDK. This includes tracking performance, token usage, costs, cache hits, and how users interact with chat completions, embeddings, the Anthropic-style messages API, the OpenAI-style Responses API, and DigitalOcean Agents.
 
@@ -18,14 +18,10 @@ The integration is compatible with:
 <Steps>
   <Step title="Install Shield360">
     Open your command line or terminal and run:
-
-    <Tabs>
-      <Tab title="Python">
-        ```shell
-        pip install shield360
-        ```
-      </Tab>
-    </Tabs>
+    ```shell
+    # The Python SDK is not on PyPI yet: install it from GitHub
+    pip install "shield360 @ git+https://github.com/Shield360-AI/shield360-python"
+    ```
   </Step>
   <IntegrationMethods />
 </Steps>
@@ -37,7 +33,7 @@ The integration is compatible with:
     Production-ready AI monitoring setup in 2 simple steps with zero code changes
   </Card>
   <Card title="Configuration" href="/latest/sdk/configuration" icon='bolt'>
-    Configure the Shield360 SDK according to you requirements.
+    Configure the Shield360 SDK according to your requirements.
   </Card>
   <Card title="Destinations" href="/latest/sdk/destinations/overview" icon='link'>
     Send telemetry to Datadog, Grafana, New Relic, and other observability stacks

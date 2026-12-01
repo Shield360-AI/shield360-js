@@ -59,10 +59,6 @@ These options apply to database instrumentations like PostgreSQL (psycopg3):
 |-----------|--------------|---------------------|-------------|---------|----------|
 | `capture_db_parameters` | `--capture_db_parameters` | `SHIELD360_CAPTURE_DB_PARAMETERS` | Capture database query parameters in OTel per-key format (`db.query.parameter.<key>`) | `False` | No |
 
-### Evaluation export options
-
-Configure how evaluation results are exported:
-
 <Warning>
 **Security Notice**: Enabling `capture_db_parameters` records query parameters (the values passed to `$1`, `$2`, etc.) in your traces using the OTel per-key format (`db.query.parameter.<key>`). This may expose sensitive data like passwords, API keys, or personal information. Only enable in development environments or when you're certain parameters don't contain sensitive data.
 </Warning>
@@ -72,9 +68,9 @@ Configure how evaluation results are exported:
 | Parameter | CLI Argument | Environment Variable | Description | Default | Required |
 |-----------|--------------|---------------------|-------------|---------|----------|
 | `application_name` | `--application_name` | `OTEL_SERVICE_NAME` | Application name for tracing (**deprecated**, use `service_name`) | `"default"` | No |
-| `collect_gpu_stats` | `--collect_gpu_stats` | `SHIELD360_COLLECT_GPU_STATS` | Enable GPU statistics collection (**deprecated**, use `collect_system_metrics`) | `False` | No |
+| `collect_gpu_stats` | `--collect_gpu_stats` | `SHIELD360_COLLECT_GPU_STATS` | Enable GPU statistics collection only. `collect_system_metrics` also collects GPU metrics when a GPU is found | `False` | No |
 
-<Info>Environment variables take precedence over CLI arguments, which take precedence over SDK parameters.</Info>
+<Info>With `shield360-instrument`, an environment variable takes precedence over the matching CLI argument. In code, a value passed to `shield360.init()` takes precedence over the environment variable, which fills in only what `init()` leaves at its default.</Info>
 
 ### Resource attributes
 
@@ -110,7 +106,7 @@ Advanced prompt management and version control for production LLM applications. 
 | `name`            | Unique prompt identifier for retrieval. Use with `prompt_id` for specific prompt versioning                                        |
 | `prompt_id`       | Numeric ID for direct prompt access. Enables precise prompt version control. Optional                                              |
 | `version`         | Specific prompt version retrieval for consistent AI behavior across deployments. Optional                                          |
-| `shouldCompile`   | Enable dynamic prompt compilation with variables for personalized LLM interactions. Optional                                       |
+| `should_compile`  | Enable dynamic prompt compilation with variables for personalized LLM interactions. Optional                                       |
 | `variables`       | Dynamic variables for prompt template compilation and customization. Optional                                                      |
 | `meta_properties` | Tracking metadata for prompt usage analytics and audit trails in production. Optional                                              |
 
@@ -140,11 +136,11 @@ Customize Shield360 SDK behavior for your specific instrumentation needs:
 | `tracer`                 | An instance of OpenTelemetry Tracer for tracing operations.                          | `undefined`                                                             | No       |
 | `otlpEndpoint`          | OpenTelemetry endpoint for LLM monitoring data transmission to enterprise backends. Leave unset to send to Shield360: with `SHIELD360_URL` and `SHIELD360_API_KEY` set, telemetry goes to the platform's ingest route with the key as the bearer token. | `undefined`                                                             | No       |
 | `otlpHeaders`           | Authentication headers for secure integration with monitoring platforms like Datadog, Grafana. Not needed when sending to Shield360. | `undefined`                                                             | No       |
-| `disableBatch`          | A flag to disable batch span processing, favoring immediate dispatch.                | `true`                                                            | No       |
-| `traceContent`          | Enable LLM prompt and response content capture for comprehensive debugging.          | `true`                                                             | No       |
-| `disabledInstrumentations` | Disable specific AI service instrumentations for customized monitoring scope.       | `undefined`                                                             | No       |
+| `disableBatch`          | A flag to disable batch span processing, favoring immediate dispatch (env `SHIELD360_DISABLE_BATCH`). | `false` | No |
+| `captureMessageContent` | Record prompt and response content (env `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT`). Stored only if [Data retention](https://shield360.ai) allows it. | `false` | No |
+| `disabledInstrumentors` | Disable specific AI service instrumentations for customized monitoring scope.       | `undefined`                                                             | No       |
 | `instrumentations`        | Object of instrumentation modules for manual patching                                          | `undefined`                                                            | No       |
-| `pricing_json`           | Custom pricing configuration URL for accurate LLM cost tracking and optimization.    | Built into the SDK | No       |
+| `pricingJson`           | Custom pricing configuration URL for accurate LLM cost tracking and optimization.    | Built into the SDK | No       |
 | `captureLogs`            | Send logs written with `Shield360.logger()` to Shield360, to the same destination as traces (env `SHIELD360_CAPTURE_LOGS`). See [Application logs](https://github.com/Shield360-AI/shield360-js/blob/main/docs/features/application-logs.mdx). | `false` | No |
 | `logLevel`               | Lowest level sent when `captureLogs` is on: `debug`, `info`, `warn`, `error`, or `fatal` (env `SHIELD360_LOG_LEVEL`). | `'info'` | No |
 | `collectSystemMetrics`   | Send the host's CPU and memory and this process's CPU, memory and event-loop delay as metrics (env `SHIELD360_COLLECT_SYSTEM_METRICS`). Shown under Telemetry → [Infrastructure](https://shield360.ai). | `false` | No |
@@ -162,7 +158,7 @@ Additional resource attributes can be controlled using standard OpenTelemetry en
 
 These attributes enhance trace metadata for better filtering, grouping, and analysis in your observability platform.
 
-## Prompt Hub - `Shield360.getPrompt()`
+## Prompt Hub - `Shield360.getPrompts()`
 
 Advanced prompt management for Node.js AI applications. Configure centralized prompt governance and version control for production LLM deployments:
 
@@ -196,13 +192,13 @@ Enterprise-grade secret management for Node.js AI applications. Configure secure
 ---
 
 <CardGroup cols={3}>
-  <Card title="Deploy Shield360" href="/latest/shield360/installation" icon='circle-down'>
-    Deployment options for scalable LLM monitoring infrastructure
+  <Card title="Self-host Shield360" href="/latest/shield360/installation" icon='circle-down'>
+    Run the Shield360 platform in your own network
   </Card>
   <Card title="Integrations" href="/latest/sdk/integrations/overview" icon='circle-nodes'>
     60+ AI integrations with automatic instrumentation and performance tracking
   </Card>
   <Card title="Destinations" href="/latest/sdk/destinations/overview" icon='link'>
-    Send elemetry to Datadog, Grafana, New Relic, and other observability stacks
+    Send telemetry to Datadog, Grafana, New Relic, and other observability stacks
   </Card>
 </CardGroup>

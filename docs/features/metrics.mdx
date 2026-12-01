@@ -26,21 +26,9 @@ Example:
 shield360.init(disable_metrics=True)
 ```
 
-## Using an existing OTel Metrics instance
+## Using an existing OpenTelemetry setup
 
-You have the flexibility to integrate your existing OpenTelemetry (OTel) Metrics instance configuration with Shield360. 
-If you already have an OTel Metrics instance instantiated in your application, you can pass it directly to `shield360.init(meter=meter)`. 
-This integration ensures that Shield360 utilizes your custom OTel metrics instance settings, allowing for a unified metrics setup across your application.
-
-Example:
-
-```python
-# Instantiate an OpenTelemetry Metrics meter
-meter = ...
-
-# Pass the meter to Shield360
-shield360.init(meter=meter)
-```
+If your application already set a global OpenTelemetry `MeterProvider` before `shield360.init()` runs, Shield360 detects it and records its metrics through it. There is no `meter` argument.
 
 ## Add custom resource attributes
 

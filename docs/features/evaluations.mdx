@@ -66,7 +66,12 @@ result = shield360.eval(
 </Tab>
 <Tab title="TypeScript / JavaScript">
 ```typescript
-import shield360, { isPassed, getFailedEvals } from 'shield360';
+import shield360 from 'shield360';
+
+// isPassed and getFailedEvals are not exported by the package yet, so define them here.
+// A verdict of "yes" means the evaluation found a problem.
+const getFailedEvals = (r) => r.evaluations.filter((e) => e.verdict.toLowerCase() === 'yes');
+const isPassed = (r) => r.success && getFailedEvals(r).length === 0;
 
 // Option 1: Configure once via init()
 shield360.init({
@@ -389,7 +394,12 @@ def test_batch_quality():
 </Tab>
 <Tab title="TypeScript / JavaScript">
 ```typescript
-import shield360, { isPassed, getFailedEvals, isAllPassed, getPassRate } from 'shield360';
+import shield360 from 'shield360';
+// isPassed and getFailedEvals are not exported by the package yet, so define them here.
+// A verdict of "yes" means the evaluation found a problem.
+const getFailedEvals = (r) => r.evaluations.filter((e) => e.verdict.toLowerCase() === 'yes');
+const isPassed = (r) => r.success && getFailedEvals(r).length === 0;
+const getPassRate = (b) => b.results.length ? b.results.filter(isPassed).length / b.results.length : 0;
 import { describe, test, expect } from 'vitest'; // or jest
 
 describe('LLM quality', () => {

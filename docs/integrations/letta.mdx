@@ -10,17 +10,28 @@ Shield360 uses OpenTelemetry Auto-Instrumentation to help you monitor AI Agents 
 
 Auto-instrumentation means you don't have to set up monitoring manually for different LLMs, frameworks, or databases. By simply adding Shield360 in your application, all the necessary monitoring configurations are automatically set up.
 
-The integration is compatible with  
-- Letta Python SDK client `>= 0.6.2` 
+The integration is compatible with:
+- Letta Python SDK (`letta-client`) `>= 0.1.0`
+- Letta TypeScript SDK (`@letta-ai/letta-client`) `>= 0.1.0`
 
 ## Get started 
 
 <Steps>
   <Step title="Install Shield360">
     Open your command line or terminal and run:
-    ```shell
-    pip install shield360
-    ```
+    <Tabs>
+      <Tab title="Python">
+        ```shell
+        # The Python SDK is not on PyPI yet: install it from GitHub
+        pip install "shield360 @ git+https://github.com/Shield360-AI/shield360-python"
+        ```
+      </Tab>
+      <Tab title="TypeScript">
+        ```shell
+        npm install shield360
+        ```
+      </Tab>
+    </Tabs>
   </Step>
   <IntegrationMethods />
 </Steps>
@@ -32,7 +43,7 @@ The integration is compatible with
     Production-ready AI monitoring setup in 2 simple steps with zero code changes
   </Card>
   <Card title="Configuration" href="/latest/sdk/configuration" icon='bolt'>
-    Configure the Shield360 SDK according to you requirements.
+    Configure the Shield360 SDK according to your requirements.
   </Card>
   <Card title="Destinations" href="/latest/sdk/destinations/overview" icon='link'>
     Send telemetry to Datadog, Grafana, New Relic, and other observability stacks

@@ -21,11 +21,11 @@ The integration is compatible with
 <Steps>
   <Step title="Install Shield360">
     Open your command line or terminal and run:
-
     <Tabs>
       <Tab title="Python">
         ```shell
-        pip install shield360
+        # The Python SDK is not on PyPI yet: install it from GitHub
+        pip install "shield360 @ git+https://github.com/Shield360-AI/shield360-python"
         ```
       </Tab>
       <Tab title="TypeScript">
@@ -105,7 +105,7 @@ The integration is compatible with
     </CodeGroup>
 
     <Tip>
-    The Ollama SDKs also honour `OLLAMA_HOST`, so `export OLLAMA_HOST=127.0.0.1:17434` switches an existing Ollama application to llmman without code changes.
+    The Ollama SDKs also honor `OLLAMA_HOST`, so `export OLLAMA_HOST=127.0.0.1:17434` switches an existing Ollama application to llmman without code changes.
     </Tip>
   </Step>
 </Steps>
@@ -117,7 +117,7 @@ The integration is compatible with
     Production-ready AI monitoring setup in 2 simple steps with zero code changes
   </Card>
   <Card title="Configuration" href="/latest/sdk/configuration" icon='bolt'>
-    Configure the Shield360 SDK according to you requirements.
+    Configure the Shield360 SDK according to your requirements.
   </Card>
   <Card title="Destinations" href="/latest/sdk/destinations/overview" icon='link'>
     Send telemetry to Datadog, Grafana, New Relic, and other observability stacks

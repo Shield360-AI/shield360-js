@@ -4,12 +4,10 @@ description: 'Monitor Intel GPU hardware with OpenTelemetry, capturing temperatu
 sidebarTitle: 'Intel GPUs'
 ---
 
-import IntegrationMethods from '/snippets/integration-methods.mdx';
-
 Shield360 uses OpenTelemetry to help you monitor Intel GPUs. This includes tracking GPU metrics like temperature, power consumption, energy usage, and clock frequency via the Linux i915/Xe kernel driver.
 
 <Note>
-Intel GPU support requires Linux with the **i915** or **Xe** kernel driver (kernel 5.10+). Metrics are read directly from the kernel's sysfs/hwmon interface - no additional software or libraries are required. Utilization and memory metrics are not available via this interface; use [Intel GPU Top](https://github.com/intel/igt-gpu-tools) or [XPUManager](https://github.com/intel/xpumanager) for those.
+Intel GPU support requires Linux with the **i915** or **Xe** kernel driver (kernel 5.10+). Metrics are read directly from the kernel's sysfs/hwmon interface - no additional software or libraries are required. Utilization and memory metrics are not available via this interface; use [Intel GPU Top](https://gitlab.freedesktop.org/drm/igt-gpu-tools) or [XPUManager](https://github.com/intel/xpumanager) for those.
 </Note>
 
 ## Collected Metrics
@@ -23,12 +21,11 @@ Intel GPU support requires Linux with the **i915** or **Xe** kernel driver (kern
 | `hw.gpu.speed` | Graphics clock (Hz; `clock_domain=graphics`) | DRM `gt_cur_freq_mhz` |
 | `hw.fan.speed` | Fan speed (RPM) | hwmon `fan1_input`, kernel 6.16+ |
 
+The Shield360 SDKs read NVIDIA and AMD GPUs only. Intel GPUs are monitored with the OpenTelemetry GPU collector.
+
 ## Get started
 
 <CardGroup cols={2}>
-  <Card title="Using the SDK" href="#using-the-sdk" icon="file-code">
-    Collect and send GPU performance metrics directly from your application to an OpenTelemetry endpoint.
-  </Card>
   <Card title="Using the Collector" href="#using-the-collector" icon="robot">
     Install the OpenTelemetry GPU Collector as a Docker container to collect and send GPU performance metrics to an OpenTelemetry endpoint.
   </Card>
@@ -36,18 +33,10 @@ Intel GPU support requires Linux with the **i915** or **Xe** kernel driver (kern
 
 
 <AccordionGroup>
-  <Accordion title="Using the SDK">
-    <Steps>
-      <Step title="Install Shield360">
-        Open your command line or terminal and run:
-        ```shell
-        pip install shield360
-        ```
-      </Step>
-      <IntegrationMethods />
-    </Steps>
-  </Accordion>
   <Accordion title="Using the Collector">
+<Warning>
+The GPU collector image is not in a public registry yet. [Contact us](https://shield360.ai/demo.html) for early access; see [GPU collector installation](https://shield360.ai).
+</Warning>
   <Steps>
     <Step title="Pull `otel-gpu-collector` Docker Image">
 

@@ -26,14 +26,32 @@ Shield360 uses OpenTelemetry to help you monitor AMD GPUs. This includes trackin
     <Steps>
       <Step title="Install Shield360">
         Open your command line or terminal and run:
-        ```shell
-        pip install shield360
-        ```
+        <Tabs>
+          <Tab title="Python">
+            ```shell
+            # The Python SDK is not on PyPI yet: install it from GitHub
+            pip install "shield360 @ git+https://github.com/Shield360-AI/shield360-python"
+            ```
+          </Tab>
+          <Tab title="TypeScript">
+            ```shell
+            npm install shield360
+            ```
+          </Tab>
+        </Tabs>
       </Step>
       <IntegrationMethods />
+      <Step title="Turn on GPU metrics">
+        GPU metrics are off by default. Turn them on with `collect_gpu_stats=True` (Python), `collectGpuStats: true` (TypeScript), or `SHIELD360_COLLECT_GPU_STATS=true` for either.
+
+        The SDK reads the GPUs through `rocm-smi` (TypeScript) or the `amdsmi` Python package (Python), which must be installed where the app runs.
+      </Step>
     </Steps>
   </Accordion>
   <Accordion title="Using the Collector">
+<Warning>
+The GPU collector image is not in a public registry yet. [Contact us](https://shield360.ai/demo.html) for early access; see [GPU collector installation](https://shield360.ai).
+</Warning>
   <Steps>
     <Step title="Pull `otel-gpu-collector` Docker Image">
 
@@ -119,7 +137,7 @@ Details on the types of metrics collected and their descriptions.
     Production-ready AI monitoring setup in 2 simple steps with zero code changes
   </Card>
   <Card title="Configuration" href="/latest/sdk/configuration" icon='bolt'>
-    Configure the Shield360 SDK according to you requirements.
+    Configure the Shield360 SDK according to your requirements.
   </Card>
   <Card title="Destinations" href="/latest/sdk/destinations/overview" icon='link'>
     Send telemetry to Datadog, Grafana, New Relic, and other observability stacks

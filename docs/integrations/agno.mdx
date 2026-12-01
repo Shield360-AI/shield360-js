@@ -1,14 +1,17 @@
 ---
-title: 'Monitor Phidata using OpenTelemetry'
-description: 'Shield360 adds AI observability to Phidata AI agents via OpenTelemetry auto-instrumentation, tracing agent performance and operation stats automatically.'
-sidebarTitle: 'Phidata'
+title: 'Monitor Agno using OpenTelemetry'
+description: 'Shield360 adds AI observability to Agno (formerly Phidata) AI agents via OpenTelemetry auto-instrumentation, tracing agent performance and operation stats automatically.'
+sidebarTitle: 'Agno'
 ---
 
-import IntegrationMethods from '/snippets/integration-methods.mdx';
+import IntegrationMethods from '/snippets/integration-methods-python.mdx';
 
-Shield360 uses OpenTelemetry Auto-Instrumentation to help you monitor AI Agents built using Phidata. This includes tracking performance and operation stats.
+Shield360 uses OpenTelemetry Auto-Instrumentation to help you monitor AI agents built using [Agno](https://github.com/agno-agi/agno), the framework formerly called Phidata. The older `phidata` package is not instrumented; upgrade to `agno`. This includes tracking performance and operation stats.
 
 Auto-instrumentation means you don't have to set up monitoring manually for different LLMs, frameworks, or databases. By simply adding Shield360 in your application, all the necessary monitoring configurations are automatically set up.
+
+The integration is compatible with:
+- Agno Python SDK (`agno`) `>= 0.6.0`
 
 ## Get started 
 
@@ -16,7 +19,8 @@ Auto-instrumentation means you don't have to set up monitoring manually for diff
   <Step title="Install Shield360">
     Open your command line or terminal and run:
     ```shell
-    pip install shield360
+    # The Python SDK is not on PyPI yet: install it from GitHub
+    pip install "shield360 @ git+https://github.com/Shield360-AI/shield360-python"
     ```
   </Step>
   <IntegrationMethods />
@@ -29,7 +33,7 @@ Auto-instrumentation means you don't have to set up monitoring manually for diff
     Production-ready AI monitoring setup in 2 simple steps with zero code changes
   </Card>
   <Card title="Configuration" href="/latest/sdk/configuration" icon='bolt'>
-    Configure the Shield360 SDK according to you requirements.
+    Configure the Shield360 SDK according to your requirements.
   </Card>
   <Card title="Destinations" href="/latest/sdk/destinations/overview" icon='link'>
     Send telemetry to Datadog, Grafana, New Relic, and other observability stacks

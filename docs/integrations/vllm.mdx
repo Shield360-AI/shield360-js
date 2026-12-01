@@ -4,7 +4,7 @@ description: 'Monitor vLLM inference server applications with OpenTelemetry auto
 sidebarTitle: 'vLLM'
 ---
 
-import IntegrationMethods from '/snippets/integration-methods.mdx';
+import IntegrationMethods from '/snippets/integration-methods-python.mdx';
 
 Shield360 uses OpenTelemetry instrumentation to help you monitor applications built using models served by vLLM. This includes tracking performance, token usage, and how users interact with the application.
 
@@ -22,7 +22,8 @@ The integration is compatible with:
       <Step title="Install Shield360">
         Open your command line or terminal and run:
         ```shell
-        pip install shield360
+        # The Python SDK is not on PyPI yet: install it from GitHub
+        pip install "shield360 @ git+https://github.com/Shield360-AI/shield360-python"
         ```
       </Step>
       <IntegrationMethods />
@@ -47,9 +48,9 @@ The integration is compatible with:
           </Tab>
           <Tab title="Specific Version">
             ```shell
-            go get github.com/Shield360-AI/shield360-go
+            go get github.com/Shield360-AI/shield360-go@v1.2.0
             ```
-            Replace `v1.2.3` with the version you want to install.
+            Replace `v1.2.0` with the version you want to install.
           </Tab>
         </Tabs>
       </Step>
@@ -199,7 +200,7 @@ The integration is compatible with:
     Production-ready AI monitoring setup in 2 simple steps with zero code changes
   </Card>
   <Card title="Configuration" href="/latest/sdk/configuration" icon='bolt'>
-    Configure the Shield360 SDK according to you requirements.
+    Configure the Shield360 SDK according to your requirements.
   </Card>
   <Card title="Destinations" href="/latest/sdk/destinations/overview" icon='link'>
     Send telemetry to Datadog, Grafana, New Relic, and other observability stacks

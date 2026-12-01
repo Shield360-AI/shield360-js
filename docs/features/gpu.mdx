@@ -118,17 +118,19 @@ GPU monitoring can be implemented in two ways depending on your setup and requir
 
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
-| `collect_system_metrics` | boolean | `False` | Enable GPU and system metrics collection |
+| `collect_system_metrics` | boolean | `False` | Python: enable system metrics, plus GPU metrics when an NVIDIA (`nvidia-ml-py`) or AMD (`amdsmi`) GPU is found |
+| `collect_gpu_stats` / `collectGpuStats` | boolean | `False` | GPU metrics only. In TypeScript this is the GPU switch (`nvidia-smi` or `rocm-smi`) |
 | `otlp_endpoint` | string | None | OpenTelemetry OTLP endpoint URL |
 | `otlp_headers` | string | None | Authentication headers for OTLP endpoint |
-| `service_name` | string | `"unknown_service"` | Name of your AI application |
-| `environment` | string | None | Deployment environment (dev, staging, prod) |
+| `service_name` | string | `"default"` | Name of your AI application |
+| `environment` | string | `"default"` | Deployment environment (dev, staging, prod) |
 
 ### Environment Variables
 
 | Variable | Description | Example |
 |----------|-------------|---------|
-| `SHIELD360_COLLECT_SYSTEM_METRICS` | Enable GPU monitoring | `true` |
+| `SHIELD360_COLLECT_SYSTEM_METRICS` | Enable system and GPU monitoring (Python) | `true` |
+| `SHIELD360_COLLECT_GPU_STATS` | Enable GPU monitoring only (Python and TypeScript) | `true` |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | OTLP endpoint URL | `http://127.0.0.1:4318` |
 | `OTEL_SERVICE_NAME` | Service name for telemetry | `my-gpu-app` |
 | `OTEL_DEPLOYMENT_ENVIRONMENT` | Deployment environment | `production` |

@@ -4,13 +4,14 @@ description: 'Shield360 auto-instruments Hugging Face smolagents via OpenTelemet
 sidebarTitle: 'smolagents'
 ---
 
-import IntegrationMethods from '/snippets/integration-methods.mdx';
+import IntegrationMethods from '/snippets/integration-methods-python.mdx';
 
 Shield360 uses OpenTelemetry Auto-Instrumentation to help you monitor AI agents built with Hugging Face's smolagents framework. This includes tracing agent runs, planning steps, code and tool-calling steps, and individual tool calls, giving you AI observability into multi-step agent execution.
 
 Auto-instrumentation means you don't have to set up monitoring manually for different LLMs, frameworks, or databases. By simply adding Shield360 in your application, all the necessary monitoring configurations are automatically set up. LLM calls made by the underlying model client (OpenAI, and others) are traced by their own dedicated instrumentors, so you get a complete trace from agent run down to individual model calls.
 
-The integration is compatible with `smolagents >= 1.0.0`.
+The integration is compatible with:
+- smolagents Python SDK (`smolagents`) `>= 1.0.0`
 
 ## Get started
 
@@ -18,7 +19,8 @@ The integration is compatible with `smolagents >= 1.0.0`.
   <Step title="Install Shield360">
     Open your command line or terminal and run:
     ```shell
-    pip install shield360
+    # The Python SDK is not on PyPI yet: install it from GitHub
+    pip install "shield360 @ git+https://github.com/Shield360-AI/shield360-python"
     ```
   </Step>
   <IntegrationMethods />
@@ -31,7 +33,7 @@ The integration is compatible with `smolagents >= 1.0.0`.
     Production-ready AI monitoring setup in 2 simple steps with zero code changes
   </Card>
   <Card title="Configuration" href="/latest/sdk/configuration" icon='bolt'>
-    Configure the Shield360 SDK according to you requirements.
+    Configure the Shield360 SDK according to your requirements.
   </Card>
   <Card title="Destinations" href="/latest/sdk/destinations/overview" icon='link'>
     Send telemetry to Datadog, Grafana, New Relic, and other observability stacks

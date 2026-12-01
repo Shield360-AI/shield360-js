@@ -32,10 +32,11 @@ Common installation patterns:
     <Tabs>
       <Tab title="Python">
         ```shell
-        pip install shield360
+        # The Python SDK is not on PyPI yet: install it from GitHub
+        pip install "shield360 @ git+https://github.com/Shield360-AI/shield360-python"
         ```
       </Tab>
-      <Tab title="Typescript">
+      <Tab title="TypeScript">
         ```shell
         npm install shield360
         ```
@@ -62,7 +63,7 @@ Common installation patterns:
     Production-ready AI monitoring setup in 2 simple steps with zero code changes
   </Card>
   <Card title="Configuration" href="/latest/sdk/configuration" icon='bolt'>
-    Configure the Shield360 SDK according to you requirements.
+    Configure the Shield360 SDK according to your requirements.
   </Card>
   <Card title="Destinations" href="/latest/sdk/destinations/overview" icon='link'>
     Send telemetry to Datadog, Grafana, New Relic, and other observability stacks

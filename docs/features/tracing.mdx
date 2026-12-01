@@ -16,20 +16,17 @@ This documentation covers tracing settings, understanding semantic conventions, 
   </Card>
 </CardGroup>
 
-## Using an existing OTel Tracer
+## Using an existing OpenTelemetry setup
 
-You have the flexibility to integrate your existing OpenTelemetry (OTel) tracer configuration with Shield360.
-If you already have an OTel tracer instantiated in your application, you can pass it directly to `shield360.init(tracer=tracer)`.
-This integration ensures that Shield360 utilizes your custom tracer settings, allowing for a unified tracing setup across your application.
-
-Example:
+If your application already set a global OpenTelemetry `TracerProvider` before `shield360.init()` runs, Shield360 detects it and adds its span processors to it, so your existing exporters and sampling stay in place. There is no `tracer` argument in Python. In TypeScript, pass your provider with the `tracer` option.
 
 ```python
-# Instantiate an OpenTelemetry Tracer
-tracer = ...
+from opentelemetry import trace
+from opentelemetry.sdk.trace import TracerProvider
+import shield360
 
-# Pass the tracer to Shield360
-shield360.init(tracer=tracer)
+trace.set_tracer_provider(TracerProvider())  # your existing setup
+shield360.init()                             # reuses it
 ```
 
 ## Add custom resource attributes

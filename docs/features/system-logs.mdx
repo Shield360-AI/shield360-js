@@ -39,7 +39,11 @@ Logs from the SDKs have no `log.source` and are shown as **Application**.
 
 The operator's Helm chart includes a DaemonSet and a single-replica Deployment. The DaemonSet reads container output and the node journal on every node. The Deployment collects cluster events once for the whole cluster.
 
-The agent image, `ghcr.io/thinkfleetai/shield360-system-logs-agent`, is published with the chart and is its default.
+The agent image, `ghcr.io/thinkfleetai/shield360-system-logs-agent`, is the chart's default.
+
+<Note>
+The operator's chart and images are not in a public registry yet. [Contact us](https://shield360.ai/demo.html) for access, or mirror them into your own registry and set `systemLogs.image.repository`.
+</Note>
 
 1. Store the project's API key in a Secret in the release namespace:
 
@@ -51,7 +55,7 @@ The agent image, `ghcr.io/thinkfleetai/shield360-system-logs-agent`, is publishe
 
    ```bash
    helm upgrade --install shield360-operator oci://ghcr.io/thinkfleetai/charts/shield360-operator \
-     --version 0.3.0 -n shield360-system \
+     -n shield360-system \
      --set systemLogs.enabled=true \
      --set systemLogs.url=https://app.shield360.ai \
      --set systemLogs.apiKeySecret.name=shield360-api-key \
@@ -147,6 +151,12 @@ shield360 collector system-logs enable --url https://app.shield360.ai --file 'D:
 | `--syslog-listen 127.0.0.1:5514` | Receives RFC 5424 syslog over UDP |
 | `--host-metrics` | Also sends CPU, memory, disk, and network metrics |
 | `--dry-run` | Prints the configs and service that would be installed, without installing anything |
+| `--url` | Your Shield360 URL. Defaults to the one the machine is enrolled with |
+| `--api-key-file` | Reads the project API key from this file instead of `SHIELD360_API_KEY` |
+| `--host-name` | Sets `host.name` on every record. Defaults to the machine's name |
+| `--memory-limit-mib` | The collector's memory budget. Default 256 |
+| `--collector` | Path of the `shield360-otelcol` binary. Default `/usr/local/bin/shield360-otelcol` |
+| `--update-collector` | Downloads the collector from the Shield360 server even when one is installed |
 
 `shield360 collector system-logs status` shows whether the service is running. `shield360 collector system-logs disable` removes the service, its configs, the key, and its saved state.
 

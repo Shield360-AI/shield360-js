@@ -4,7 +4,7 @@ description: 'Shield360 brings AI observability to Oracle Cloud Infrastructure G
 sidebarTitle: 'OCI GenAI'
 ---
 
-import IntegrationMethods from '/snippets/integration-methods.mdx';
+import IntegrationMethods from '/snippets/integration-methods-python.mdx';
 
 Shield360 uses OpenTelemetry Auto-Instrumentation to help you monitor LLM applications built using models from Oracle Cloud Infrastructure (OCI) Generative AI. This includes tracking performance, token usage, costs, and how users interact with the application.
 
@@ -20,13 +20,10 @@ It instruments the `GenerativeAiInferenceClient` `chat`, `generate_text`, and `e
 <Steps>
   <Step title="Install Shield360">
     Open your command line or terminal and run:
-    <Tabs>
-      <Tab title="Python">
-        ```shell
-        pip install shield360
-        ```
-      </Tab>
-    </Tabs>
+    ```shell
+    # The Python SDK is not on PyPI yet: install it from GitHub
+    pip install "shield360 @ git+https://github.com/Shield360-AI/shield360-python"
+    ```
   </Step>
   <IntegrationMethods />
 </Steps>
@@ -38,7 +35,7 @@ It instruments the `GenerativeAiInferenceClient` `chat`, `generate_text`, and `e
     Production-ready AI monitoring setup in 2 simple steps with zero code changes
   </Card>
   <Card title="Configuration" href="/latest/sdk/configuration" icon='bolt'>
-    Configure the Shield360 SDK according to you requirements.
+    Configure the Shield360 SDK according to your requirements.
   </Card>
   <Card title="Destinations" href="/latest/sdk/destinations/overview" icon='link'>
     Send telemetry to Datadog, Grafana, New Relic, and other observability stacks

@@ -30,7 +30,7 @@ const fixture = loadJson('testdata/guards.json') as {
   versions: { a: string; b: string; cmp: number }[];
   ranges: { version: string | null; ranges?: [string, string][]; in: boolean }[];
   rules: (Case & { valid: boolean; raw: Record<string, unknown> })[];
-  checks: (Case & { rule: Record<string, unknown>; value: unknown; inputs: { value: string; key: string }[] | null; finding: boolean; tainted: boolean })[];
+  checks: (Case & { rule: Record<string, unknown>; value: unknown; inputs: { value: string; key: string }[] | null; finding: boolean; tainted: boolean; runtimes?: string[] })[];
 };
 
 const req = (value: string, key = 'query.q'): RaspInput => ({ value, key, source: 'request' });
@@ -72,7 +72,7 @@ describe('guards.json conformance', () => {
     if (parsed && c.valid) expect(parsed.guard?.cves).toEqual(c.raw.cves);
   });
 
-  it.each(fixture.checks.map((c) => [c.name, c] as const))('check: %s', (_n, c) => {
+  it.each(fixture.checks.filter((c) => !c.runtimes || c.runtimes.includes('node')).map((c) => [c.name, c] as const))('check: %s', (_n, c) => {
     const rule = parseSinkRule({ id: 'guard.case', cves: ['CVE-2021-23337'], module: 'm', target: 'f', ...c.rule })!;
     expect(rule).not.toBeNull();
     const inputs = c.inputs ? c.inputs.map((i) => req(i.value, i.key)) : null;
@@ -98,6 +98,12 @@ describe('parsing', () => {
 
   it('a rule for another runtime only is dropped', () => {
     expect(parseSinkRule({ ...guard(1), runtimes: ['python'] })).toBeNull();
+  });
+
+  it('class pollution segments are Python-only: Node does not flag __class__ or __globals__', () => {
+    const g = parseSinkRule({ id: 'guard.x', cves: ['CVE-2023-26145'], module: 'm', target: 'f', check: 'proto' })!.guard!;
+    const path = '__class__.__init__.__globals__.SECRET';
+    expect(runGuardCheck('proto', g, path, [req(path)]).finding).toBe(false);
   });
 
   it('the event CVE is the first CVE id, skipping GHSA ids', () => {

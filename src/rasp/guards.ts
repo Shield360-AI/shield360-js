@@ -131,12 +131,11 @@ const PROTO_TOKEN = /[A-Za-z0-9_$]+/g;
 const MAX_NODES = 2000;
 const MAX_DEPTH = 16;
 
-function protoInString(s: string): string | null {
-  if (!s.includes('__proto__') && !s.includes('prototype')) return null;
+function protoInString(s: string, found: Set<string>): void {
+  if (!s.includes('__proto__') && !s.includes('prototype')) return;
   for (const t of s.match(PROTO_TOKEN) ?? []) {
-    if (t === '__proto__' || t === 'prototype') return t;
+    if (t === '__proto__' || t === 'prototype') found.add(t);
   }
-  return null;
 }
 
 const isPlain = (v: unknown): v is Record<string, unknown> => {
@@ -146,21 +145,24 @@ const isPlain = (v: unknown): v is Record<string, unknown> => {
 };
 
 /**
- * The polluting segment (`__proto__` or `prototype`) the value names, or
- * null: a property path string, an array of segments (or of strings such as
- * argv), or an object tree's own keys. Bounded: 2000 nodes, depth 16.
+ * Every polluting segment (`__proto__`, `prototype`) the value names: a
+ * property path string, an array of segments (or of strings such as argv),
+ * or an object tree's own keys. Bounded: 2000 nodes, depth 16.
  */
-export function protoSegment(value: unknown): string | null {
-  if (typeof value === 'string') return protoInString(value);
-  if (!isPlain(value)) return null;
+export function protoSegments(value: unknown): Set<string> {
+  const found = new Set<string>();
+  if (typeof value === 'string') {
+    protoInString(value, found);
+    return found;
+  }
+  if (!isPlain(value)) return found;
   const stack: [unknown, number][] = [[value, 0]];
   let nodes = 0;
   while (stack.length) {
     const [node, depth] = stack.pop()!;
-    if (++nodes > MAX_NODES) return null;
+    if (++nodes > MAX_NODES) break;
     if (typeof node === 'string') {
-      const t = protoInString(node);
-      if (t) return t;
+      protoInString(node, found);
       continue;
     }
     if (!isPlain(node) || depth > MAX_DEPTH) continue;
@@ -169,13 +171,18 @@ export function protoSegment(value: unknown): string | null {
       continue;
     }
     for (const key of Object.keys(node)) {
-      const t = protoInString(key);
-      if (t) return t;
+      protoInString(key, found);
       const child = (node as Record<string, unknown>)[key];
       if (isPlain(child)) stack.push([child, depth + 1]);
     }
   }
-  return null;
+  return found;
+}
+
+/** The first polluting segment the value names, or null. */
+export function protoSegment(value: unknown): string | null {
+  const [first] = protoSegments(value);
+  return first ?? null;
 }
 
 /** Each string leaf (and, for objects, key) of a value, bounded; stops when `visit` returns true. */
@@ -231,8 +238,9 @@ export function runGuardCheck(check: GuardCheck, g: Guard, value: unknown, input
   if (!inputs.length) return { finding: false, tainted: false };
   let input: RaspInput | undefined;
   if (check === 'proto') {
-    const seg = protoSegment(value);
-    if (seg) input = inputs.find((i) => i.value.includes(seg) || i.key.includes(seg));
+    // Any segment the value names that came from input (not only the first one found).
+    const segs = [...protoSegments(value)];
+    if (segs.length) input = inputs.find((i) => segs.some((seg) => i.value.includes(seg) || i.key.includes(seg)));
   } else if (check === 'budget') {
     if (typeof value === 'string' && value.length > (g.maxLength as number)) {
       input = inputIn(value, inputs, Math.min(g.maxLength as number, INPUT_CUT));

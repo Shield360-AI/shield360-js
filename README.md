@@ -274,7 +274,7 @@ Below is a detailed overview of the configuration options available, allowing yo
 | `otlpHeaders`           | Defines headers for the OTLP exporter, useful for backends requiring authentication. | `undefined`                                                             | No       |
 | `disableBatch`          | A flag to disable batch span processing, favoring immediate dispatch.                | `true`                                                            | No       |
 | `captureMessageContent` | Records prompt and completion text. Off unless set here or with `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT=true`. | `false`                                                             | No       |
-| `disabledInstrumentations` | List of instrumentations to disable.                                                    | `undefined`                                                             | No       |
+| `disabledInstrumentors` | List of instrumentations to disable.                                                    | `undefined`                                                             | No       |
 | `instrumentations`        | Object of instrumentation modules for manual patching                                          | `undefined`                                                            | No       |
 | `pricingJson`           | URL or file path of the pricing JSON file.                                           | Bundled `pricing.json` | No       |
 | `collectGpuStats`       | Flag to enable or disable GPU metrics collection (NVIDIA via `nvidia-smi`, AMD via `rocm-smi`). | `false`                                                            | No       |

@@ -552,3 +552,7 @@ export {
   PipelineResult,
 };
 export type { GuardResult } from './guard/base';
+
+// Offline eval helpers: check the results of evals.run() / evals.runBatch().
+export { isPassed, getFailedEvals, isAllPassed, getPassRate } from './evals';
+export type { OfflineEvaluation, OfflineEvalResult, BatchEvalResult } from './evals';

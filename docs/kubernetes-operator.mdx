@@ -35,7 +35,7 @@ Images are multi-arch (`linux/amd64`, `linux/arm64`) and signed with cosign. The
   <Step title="Install the chart">
     ```bash
     helm install shield360-operator oci://ghcr.io/thinkfleetai/charts/shield360-operator \
-      --version 0.5.0 \
+      --version 0.6.0 \
       --namespace shield360-system --create-namespace
     ```
 
@@ -91,7 +91,7 @@ The chart can also create the `Shield360Instrumentation` and opt every pod in a 
 kubectl -n orders create secret generic shield360 --from-literal=api-key=<key>
 
 helm install shield360 oci://ghcr.io/thinkfleetai/charts/shield360-operator \
-  --version 0.5.0 \
+  --version 0.6.0 \
   --namespace shield360-system --create-namespace \
   --set shield360.endpoint=https://app.shield360.ai \
   --set apiKey.existingSecret=shield360 \
@@ -109,6 +109,8 @@ helm install shield360 oci://ghcr.io/thinkfleetai/charts/shield360-operator \
 The chart never takes the API key itself, so the key isn't in rendered manifests or in the Helm release. A namespace or pod annotation still wins over `injectNamespaces`, so one pod opts out with `shield360.ai/inject-nodejs: "false"`. Restart the workloads (`kubectl -n orders rollout restart deployment`) to instrument running pods.
 
 To send the cluster's logs too, add `--set systemLogs.enabled=true` (see [System logs](https://github.com/Shield360-AI/shield360-js/blob/main/docs/features/system-logs.mdx)). The agent image defaults to the published one. It reuses `shield360.endpoint` and `apiKey.existingSecret`, with the Secret in the release namespace.
+
+The same chart installs the node agents: `--set hostAgent.enabled=true` for the [host agent](https://shield360.ai) and `--set controller.enabled=true` for the [controller](https://shield360.ai) (OS packages for Known CVEs, services with no SDK, OS containment). Each is off until you turn it on, and each reads its key from a Secret.
 
 ## Annotations
 

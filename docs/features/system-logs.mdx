@@ -39,7 +39,7 @@ Logs from the SDKs have no `log.source` and are shown as **Application**.
 
 The operator's Helm chart includes a DaemonSet and a single-replica Deployment. The DaemonSet reads container output and the node journal on every node. The Deployment collects cluster events once for the whole cluster.
 
-The agent image, `ghcr.io/thinkfleetai/shield360-system-logs-agent`, is the chart's default.
+The agent image, `ghcr.io/shield360-ai/shield360-system-logs-agent`, is the chart's default.
 
 <Note>
 The operator's chart and images are not in a public registry yet. [Contact us](https://shield360.ai/demo.html) for access, or mirror them into your own registry and set `systemLogs.image.repository`.
@@ -54,7 +54,7 @@ The operator's chart and images are not in a public registry yet. [Contact us](h
 2. Turn on system logs:
 
    ```bash
-   helm upgrade --install shield360-operator oci://ghcr.io/thinkfleetai/charts/shield360-operator \
+   helm upgrade --install shield360-operator oci://ghcr.io/shield360-ai/charts/shield360-operator \
      -n shield360-system \
      --set systemLogs.enabled=true \
      --set systemLogs.url=https://app.shield360.ai \

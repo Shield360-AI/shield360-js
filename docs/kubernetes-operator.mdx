@@ -24,24 +24,24 @@ The operator, its SDK init images and its Helm chart are built for GitHub Contai
 
 | Artifact | Name |
 |---|---|
-| Helm chart | `oci://ghcr.io/thinkfleetai/charts/shield360-operator` |
-| Operator | `ghcr.io/thinkfleetai/shield360-operator` |
-| SDK init images | `ghcr.io/thinkfleetai/shield360-autoinstrumentation-nodejs`, `-python`, `-dotnet`, `-java` |
-| System logs agent | `ghcr.io/thinkfleetai/shield360-system-logs-agent` |
+| Helm chart | `oci://ghcr.io/shield360-ai/charts/shield360-operator` |
+| Operator | `ghcr.io/shield360-ai/shield360-operator` |
+| SDK init images | `ghcr.io/shield360-ai/shield360-autoinstrumentation-nodejs`, `-python`, `-dotnet`, `-java` |
+| System logs agent | `ghcr.io/shield360-ai/shield360-system-logs-agent` |
 
 Images are multi-arch (`linux/amd64`, `linux/arm64`) and signed with cosign. The published Python init image is built for Python 3.12 on glibc. If your apps run another Python version or an Alpine (musl) image, ask [support@shield360.ai](mailto:support@shield360.ai) for a matching init image, and set it with `sdkImages.python` or the instrumentation's `spec.python.image`.
 
 <Steps>
   <Step title="Install the chart">
     ```bash
-    helm install shield360-operator oci://ghcr.io/thinkfleetai/charts/shield360-operator \
+    helm install shield360-operator oci://ghcr.io/shield360-ai/charts/shield360-operator \
       --version 0.6.0 \
       --namespace shield360-system --create-namespace
     ```
 
-    To see the published versions, run `helm show chart oci://ghcr.io/thinkfleetai/charts/shield360-operator`. The webhook needs TLS. The chart generates a certificate by default. Set `certManager.enabled=true` to use cert-manager instead.
+    To see the published versions, run `helm show chart oci://ghcr.io/shield360-ai/charts/shield360-operator`. The webhook needs TLS. The chart generates a certificate by default. Set `certManager.enabled=true` to use cert-manager instead.
 
-    If your cluster pulls through a mirror registry, set `image.repository` and `sdkImageDefaults.repository` (for example `mirror.example.com/thinkfleetai/shield360-autoinstrumentation`; the chart adds `-<language>:<version>`), or a full reference per language in `sdkImages.<language>`.
+    If your cluster pulls through a mirror registry, set `image.repository` and `sdkImageDefaults.repository` (for example `mirror.example.com/shield360-ai/shield360-autoinstrumentation`; the chart adds `-<language>:<version>`), or a full reference per language in `sdkImages.<language>`.
   </Step>
   <Step title="Add the API key and an instrumentation">
     In each app namespace, create a Secret with your environment's API key (**Settings → API Keys**) under the key `api-key`, then a `Shield360Instrumentation`:
@@ -90,7 +90,7 @@ The chart can also create the `Shield360Instrumentation` and opt every pod in a 
 ```bash
 kubectl -n orders create secret generic shield360 --from-literal=api-key=<key>
 
-helm install shield360 oci://ghcr.io/thinkfleetai/charts/shield360-operator \
+helm install shield360 oci://ghcr.io/shield360-ai/charts/shield360-operator \
   --version 0.6.0 \
   --namespace shield360-system --create-namespace \
   --set shield360.endpoint=https://app.shield360.ai \

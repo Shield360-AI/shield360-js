@@ -9,7 +9,7 @@ import { currentContext, eventRouteOf } from './context';
 import type { DeceptionConfig } from './deception';
 import { customFinding, matchFindingRules, parseCustomRules, requestSubject, ruleState, type CustomRule } from './custom-rules';
 import { DEFAULT_RULE_BUDGET } from './rule-expr';
-import { beginIast, endIast } from './iast';
+import { beginIast, codeLocation, endIast } from './iast';
 import { setModelOutputRecording } from './model-output';
 import { AttackType, ATTACK_TYPES, Finding, MONITOR_ONLY, RaspAllow, RaspBlockedError, RaspMode } from './types';
 import { BUILT_IN_RULES, VirtualPatch } from './vpatch';
@@ -311,6 +311,20 @@ export function maskSnippet(v: string): string {
   return maskText(v, 64);
 }
 
+/** Attack evidence (README "Attack evidence"): the most of the input and of the operation an event carries. */
+export const EVIDENCE_LIMITS = { payload: 2048, operation: 4096 } as const;
+/** What a value cut to its bound ends with. */
+export const TRUNCATED_MARKER = ' [truncated]';
+
+/**
+ * Attack evidence: the value masked (README "Masking") before it is cut, at
+ * most `limit` characters; a value that did not fit ends with the marker.
+ */
+export function maskEvidence(v: string, limit: number): string {
+  const masked = maskText(v, limit + 1);
+  return masked.length > limit ? masked.slice(0, limit - TRUNCATED_MARKER.length) + TRUNCATED_MARKER : masked;
+}
+
 /** The rules whose events may carry `shield360.rasp.target`. */
 export const TARGET_RULES: ReadonlySet<string> = new Set(['shell_spawn.shell', 'outbound.not_allowed', 'path.outside_root']);
 const SQL_DIALECT_NAMES: ReadonlySet<string> = new Set(['mysql', 'postgres', 'sqlite', 'mssql', 'oracle', 'db2', 'generic']);
@@ -378,6 +392,13 @@ function emit(f: Finding, sink: string, extra: FindingExtra, decision: Decision,
     if (extra.tightenedByEdge) attrs['shield360.rasp.tightened_by_edge'] = 'true';
     opt('shield360.rasp.cve', f.cve && /^CVE-\d{4}-\d{4,7}$/.test(f.cve) ? f.cve : undefined);
     if (state.remote?.snippets && f.input) attrs['shield360.rasp.snippet'] = maskSnippet(f.input.value);
+    // Attack evidence: the input and the operation it reached, only where the signed config says content is stored.
+    if (state.remote?.snippets) {
+      if (f.input?.value) opt('shield360.rasp.payload', maskEvidence(f.input.value, EVIDENCE_LIMITS.payload));
+      if (f.operation) opt('shield360.rasp.operation', maskEvidence(f.operation, EVIDENCE_LIMITS.operation));
+    }
+    // The app's own code that made the call (path:line), never content.
+    opt('shield360.rasp.location', codeLocation());
     if (state.remote?.reportTargets && TARGET_RULES.has(f.rule)) opt('shield360.rasp.target', maskTarget(f.target));
     if (f.attack === 'sql_injection' && f.dialect && SQL_DIALECT_NAMES.has(f.dialect)) attrs['shield360.rasp.sql.dialect'] = f.dialect;
     if (f.upload && (f.attack === 'malicious_upload' || f.attack === 'upload_backdoor')) uploadAttrs(attrs, f.upload);

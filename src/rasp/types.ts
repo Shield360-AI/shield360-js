@@ -74,6 +74,8 @@ export type Finding = {
   upload?: UploadAttrs;
   /** Behavior profile findings (README "Behavior profiles"): the computed shape, never a raw value. */
   behavior?: { shape: string; profileVersion: string };
+  /** Attack evidence (README "Attack evidence"): the operation the input reached, raw; sent only with `snippets: true`, masked and bounded. */
+  operation?: string;
 };
 
 /** README "Upload event attributes". */

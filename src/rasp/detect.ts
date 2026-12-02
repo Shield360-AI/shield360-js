@@ -40,7 +40,7 @@ function sqlWholeIsDangerous(tokens: Token[]): boolean {
 
 export function detectSql(query: string, inputs: RaspInput[], dialect: SqlDialect = 'generic'): Finding | null {
   const f = detectSqlRules(query, inputs, dialect);
-  return f ? { ...f, dialect } : null;
+  return f ? { ...f, dialect, operation: query } : null;
 }
 
 function detectSqlRules(query: string, inputs: RaspInput[], dialect: SqlDialect): Finding | null {
@@ -95,7 +95,7 @@ function treeContains(tree: unknown, obj: unknown, depth = 0): boolean {
   return Object.values(tree as Record<string, unknown>).some((v) => treeContains(v, obj, depth + 1));
 }
 
-export function detectNoSql(doc: unknown, trees: unknown[], inputs: RaspInput[]): Finding | null {
+function detectNoSqlCore(doc: unknown, trees: unknown[], inputs: RaspInput[]): Finding | null {
   let found: Finding | null = null;
   const walk = (node: unknown, depth: number) => {
     if (found || node === null || typeof node !== 'object' || depth > 32) return;
@@ -132,7 +132,7 @@ function unquoteWord(w: string): string {
   return w.replace(/^['"]|['"]$/g, '');
 }
 
-export function detectCommand(command: string, inputs: RaspInput[]): Finding | null {
+function detectCommandCore(command: string, inputs: RaspInput[]): Finding | null {
   if (!command || !inputs.length) return null;
   const { tokens, inSingle } = shellTokens(command);
   const trimmed = command.trim();
@@ -170,7 +170,7 @@ export function detectCommand(command: string, inputs: RaspInput[]): Finding | n
 }
 
 /** argv spawns: the executable equals an input. */
-export function detectArgv(argv: string[], inputs: RaspInput[]): Finding | null {
+function detectArgvCore(argv: string[], inputs: RaspInput[]): Finding | null {
   if (!argv.length) return null;
   for (const inp of inputs) if (inp.value.length >= 1 && inp.value === argv[0]) return { attack: 'command_injection', rule: 'cmdi.executable', input: inp };
   // Passive IAST: a `sh -c <script>` spawn's script is checked as shell text instead.
@@ -242,7 +242,7 @@ export function targetDirectory(resolved: string): string {
 
 export type FileOp = 'read' | 'write' | 'append' | 'delete' | 'rename' | 'list' | 'open';
 
-export function detectPath(path: string, op: FileOp, inputs: RaspInput[], fileRoots: string[] = [], inRequest = true): Finding | null {
+function detectPathCore(path: string, op: FileOp, inputs: RaspInput[], fileRoots: string[] = [], inRequest = true): Finding | null {
   if (typeof path !== 'string' || !path) return null;
   const np = normPath(path);
   const resolved = resolvePath(path);
@@ -394,7 +394,7 @@ export function taintOf(url: string, host: string, inputs: RaspInput[]): RaspInp
   return cands.find((i) => url.startsWith(i.value) && i.value.length > schemeEnd);
 }
 
-export function detectSsrf(url: string, inputs: RaspInput[], resolved: string[] = []): Finding | null {
+function detectSsrfCore(url: string, inputs: RaspInput[], resolved: string[] = []): Finding | null {
   const raw = rawUrl(url);
   if (!raw) return null;
   const inp = taintOf(url, raw.host, inputs);
@@ -484,7 +484,7 @@ export function detectDeserialization(format: DeserFormat, data: string, inputs:
   return null;
 }
 
-export function detectCode(code: string, inputs: RaspInput[]): Finding | null {
+function detectCodeCore(code: string, inputs: RaspInput[]): Finding | null {
   if (!code) return null;
   let tokens: Token[] | null = null;
   for (const inp of inputs) {
@@ -503,7 +503,7 @@ const INCLUDE_PATHLIKE = /[/\\]|\.\./;
 const INCLUDE_ABSOLUTE = /^(?:\/|[A-Za-z]:[\\/]|\\\\|file:)/i;
 
 /** code.include: a module specifier that is, or carries a path from, an input. */
-export function detectInclude(specifier: string, inputs: RaspInput[]): Finding | null {
+function detectIncludeCore(specifier: string, inputs: RaspInput[]): Finding | null {
   if (typeof specifier !== 'string' || !specifier) return null;
   for (const inp of inputs) {
     if (!inp.value) continue;
@@ -603,3 +603,51 @@ export type { SqlDialect };
 
 // SHIELD: template-source detector uses the same code_injection attack mode.
 export { detectTemplate, type TemplateEngine } from './template';
+
+// ---- Attack evidence (README "Attack evidence") -------------------------------
+//
+// Each detector above that sees the operation about to run (the SQL text,
+// the command, the path, the URL, the code) puts it on its finding, raw. The
+// engine sends it only with `snippets: true`, masked and bounded; nothing
+// else reads it.
+
+/** A finding with the operation it was found in. */
+const withOperation = (f: Finding | null, operation: string): Finding | null => (f && operation ? { ...f, operation } : f);
+
+/** A NoSQL query document as text: JSON, or '' when it cannot be written. */
+function nosqlOperation(doc: unknown): string {
+  try {
+    const text = JSON.stringify(doc);
+    return typeof text === 'string' ? text : '';
+  } catch {
+    return '';
+  }
+}
+
+export function detectNoSql(doc: unknown, trees: unknown[], inputs: RaspInput[]): Finding | null {
+  return withOperation(detectNoSqlCore(doc, trees, inputs), nosqlOperation(doc));
+}
+
+export function detectCommand(command: string, inputs: RaspInput[]): Finding | null {
+  return withOperation(detectCommandCore(command, inputs), command);
+}
+
+export function detectArgv(argv: string[], inputs: RaspInput[]): Finding | null {
+  return withOperation(detectArgvCore(argv, inputs), argv.join(' '));
+}
+
+export function detectPath(path: string, op: FileOp, inputs: RaspInput[], fileRoots: string[] = [], inRequest = true): Finding | null {
+  return withOperation(detectPathCore(path, op, inputs, fileRoots, inRequest), path);
+}
+
+export function detectSsrf(url: string, inputs: RaspInput[], resolved: string[] = []): Finding | null {
+  return withOperation(detectSsrfCore(url, inputs, resolved), url);
+}
+
+export function detectCode(code: string, inputs: RaspInput[]): Finding | null {
+  return withOperation(detectCodeCore(code, inputs), code);
+}
+
+export function detectInclude(specifier: string, inputs: RaspInput[]): Finding | null {
+  return withOperation(detectIncludeCore(specifier, inputs), specifier);
+}
